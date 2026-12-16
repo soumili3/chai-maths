@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { ArrowDownLeft, ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronDown, CircleHelp, Coffee, Copy, IndianRupee, LayoutDashboard, Plus, ReceiptText, Settings2, ShieldCheck, Sparkles, Users, Wallet, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, CircleHelp, Coffee, Copy, IndianRupee, LayoutDashboard, Plus, ReceiptText, Settings2, ShieldCheck, Sparkles, Users, Wallet, X } from 'lucide-react'
 import { calculateBill, formatINR, suggestSettlements, toPaise } from '../lib/bill-calculations.mjs'
 
 type Person = { name: string; paidPaise: number }
@@ -38,33 +38,48 @@ export default function Page() {
       <div className="workspace-label">YOUR SPACE</div>
       <nav className="nav-list" aria-label="Main navigation">
         {[['Overview', LayoutDashboard], ['Bills', ReceiptText], ['Friends', Users]].map(([label, Icon]: any) => <button key={label} className={`nav-link ${tab === label ? 'selected' : ''}`} onClick={() => { setTab(label); setActive(null); setCreating(false) }}><Icon size={18}/>{label}{label === 'Bills' && <span className="nav-count">{bills.length}</span>}</button>)}
+        <button className="nav-link mobile-new-bill" onClick={() => { setCreating(true); setActive(null) }}><Plus size={19}/><span>New Bill</span></button>
       </nav>
-      <div className="sidebar-bottom"><div className="guest-card"><div className="guest-icon"><ShieldCheck size={17}/></div><div><strong>Guest mode</strong><span>Your bills stay in this tab</span></div><span className="guest-dot"/></div><button className="nav-link settings-link" onClick={() => setSettingsOpen(true)}><Settings2 size={18}/> Settings</button></div>
+      <div className="sidebar-bottom"><button className="nav-link settings-link" onClick={() => setSettingsOpen(true)}><Settings2 size={18}/> Settings</button></div>
     </aside>
     <section className="main-area">
-      <header className="topbar"><div className="crumb">My space <span>/</span> <b>{active ? 'Bill details' : creating ? 'New bill' : tab}</b></div><div className="top-actions"><span className="top-date">{new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date())}</span><button className="avatar" aria-label="Guest profile" onClick={() => setSettingsOpen(true)}>G</button></div></header>
-      {active ? <BillDetail bill={active} onBack={() => setActive(null)} onChange={(updated) => { setBills((all) => all.map((bill) => bill.id === updated.id ? updated : bill)); setActive(updated) }} onDelete={removeBill} upI={upI}/> : creating ? <BillWizard onCancel={() => setCreating(false)} onSave={saveBill}/> : tab === 'Friends' ? <FriendsView onCreate={() => notify('Friend groups need an account and database connection.')}/> : <Dashboard tab={tab} bills={bills} totalSpent={totalSpent} onCreate={() => setCreating(true)} onOpen={openBill} onDelete={removeBill}/>}
+      <header className="topbar"><div className="crumb">My space <span>/</span> <b>{active ? 'Bill details' : creating ? 'New bill' : tab}</b></div><div className="top-actions"><button className="avatar" aria-label="Guest profile" onClick={() => setSettingsOpen(true)}>G</button></div></header>
+      {active ? <BillDetail bill={active} onBack={() => setActive(null)} onChange={(updated) => { setBills((all) => all.map((bill) => bill.id === updated.id ? updated : bill)); setActive(updated) }} onDelete={removeBill} upI={upI}/> : creating ? <BillWizard onCancel={() => setCreating(false)} onSave={saveBill}/> : tab === 'Friends' ? <FriendsView onCreate={() => notify('Friend groups need an account and database connection.')}/> : <Dashboard tab={tab} bills={bills} totalSpent={totalSpent} onCreate={() => setCreating(true)} onOpen={openBill} onDelete={removeBill} onViewAll={() => setTab('Bills')}/>}
     </section>
-    {!creating && !active && <button className="mobile-fab" aria-label="Create a bill" onClick={() => setCreating(true)}><Plus size={22}/><span>New bill</span></button>}
     {toast && <div className="toast" role="status"><CheckCircle2 size={17}/>{toast}</div>}
     {settingsOpen && <div className="overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setSettingsOpen(false) }}><section className="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title"><button className="close-button" onClick={() => setSettingsOpen(false)} aria-label="Close settings"><X/></button><div className="eyebrow">YOUR PREFERENCES</div><h2 id="settings-title">A few little things</h2><p className="muted">Guest mode keeps everything temporary. No account, no cloud storage.</p><label className="field-label" htmlFor="upi">Your UPI ID <span>optional</span></label><input id="upi" className="text-input" placeholder="name@bank" value={upI} onChange={(event) => setUpI(event.target.value)} /><p className="field-hint">Used only to show a copyable payment ID on your bill. We never process payments.</p><button className="primary-button full-button" onClick={() => { setSettingsOpen(false); notify(upI ? 'UPI ID set for this session.' : 'Settings saved for this session.') }}>Save settings <ArrowRight size={17}/></button></section></div>}
   </main>
 }
 
-function Dashboard({ tab, bills, totalSpent, onCreate, onOpen, onDelete }: { tab: string; bills: SavedBill[]; totalSpent: number; onCreate: () => void; onOpen: (bill: SavedBill) => void; onDelete: (id: string) => void }) {
-  const recent = bills.slice(0, 3)
-  const participantCount = bills.reduce((sum, bill) => sum + bill.people.length, 0)
-  return <div className="content-wrap">
-    <div className="welcome-row"><div><div className="eyebrow">{tab === 'Bills' ? 'YOUR BILLBOOK' : 'THURSDAY, OVER CHAI'}</div><h1>{tab === 'Bills' ? 'All your chai bills.' : 'Hey, ready for some chai?'}</h1><p>{tab === 'Bills' ? 'Every split, all in one place.' : 'Good company, clear calculations. That’s the whole idea.'}</p></div><button className="primary-button desktop-create" onClick={onCreate}><Plus size={18}/> Split a bill</button></div>
-    <section className="hero-strip"><div className="hero-copy"><div className="hero-tag"><Sparkles size={14}/> THE FRIENDSHIP-FRIENDLY CALCULATOR</div><h2>Every chai has a story.<br/><span>Every bill has a solution.</span></h2><p>Split food bills with friends in seconds. No awkward calculations. No confusion.</p><div className="hero-actions"><button className="hero-button" onClick={onCreate}>Split a Bill <ArrowRight size={17}/></button><a className="text-link" href="#how-it-works">Explore how it works <ArrowDownLeft size={15}/></a></div><div className="hero-proof"><span><Check size={13}/> Exact to the paisa</span><span><Check size={13}/> No sign-up needed</span></div></div><div className="receipt-art" aria-label="Illustration of a chai receipt"><div className="receipt-top"><span>CHAI MATHS</span><span>TABLE NO. 04</span></div><div className="receipt-steam"><i/><i/><i/></div><div className="cup-doodle"><div className="cup-tea">₹</div><div className="cup-handle"/></div><div className="receipt-line"/><div className="receipt-row"><span>5 friends</span><b>1 bill</b></div><div className="receipt-row"><span>awkward maths</span><b>₹0.00</b></div><div className="receipt-total"><span>YOUR SHARE</span><strong>₹<em>48</em>.50</strong></div><div className="receipt-stamp">ALL GOOD</div></div></section>
-    <div className="section-heading"><div><div className="eyebrow">AT A GLANCE</div><h2>Your chai ledger</h2></div><button className="subtle-link" onClick={() => onOpen(recent[0])} disabled={!recent.length}>View all bills <ArrowRight size={15}/></button></div>
-    <div className="stats-grid"><Stat icon={ReceiptText} label="BILLS SPLIT" value={String(bills.length).padStart(2, '0')} note={bills.length ? 'Including your sample bill' : 'Your first one is waiting'}/><Stat icon={IndianRupee} label="BILL VALUE" value={currency(totalSpent)} note="Across bills in this session"/><Stat icon={Users} label="FRIENDS AT THE TABLE" value={String(participantCount).padStart(2, '0')} note="People in your bill splits"/></div>
-    <section className="recent-section"><div className="section-heading recent-head"><div><div className="eyebrow">FRESH FROM THE CANTEEN</div><h2>{tab === 'Bills' ? 'Your bill history' : 'Recent bills'}</h2></div><span className="session-badge"><span/> TEMPORARY SESSION</span></div>{recent.length ? <div className="bill-list">{recent.map((bill) => <div className="bill-row" key={bill.id}><button className="bill-open" onClick={() => onOpen(bill)}><span className="bill-icon"><Coffee size={19}/></span><span className="bill-info"><b>{bill.title}</b><small>{bill.venue} <i/> {bill.people.length} friends <i/> {new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' }).format(new Date(bill.createdAt))}{bill.demo && <em className="demo-chip">DEMO</em>}</small></span><span className="bill-amount">{currency(bill.result.grandTotalPaise)}</span><ArrowRight className="row-arrow" size={17}/></button>{bill.demo && <button aria-label="Delete demo session" title="Delete demo session" className="delete-demo" onClick={() => onDelete(bill.id)}><X size={15}/></button>}</div>)}</div> : <div className="empty-state"><div className="empty-cup"><Coffee size={25}/></div><h3>No chai bills yet. Start your first one!</h3><p>Bring your gang, add what everyone ordered, and let the maths sort itself out.</p><button className="primary-button" onClick={onCreate}><Plus size={17}/> Create your first bill</button></div>}</section>
-    <div className="how-strip" id="how-it-works"><div className="how-icon"><CircleHelp size={18}/></div><div><b>How it works</b><p>Add your crew, jot down the order, assign the plates. We’ll handle the maths down to the last paisa.</p></div><button onClick={onCreate} aria-label="Start a new bill"><ArrowRight size={18}/></button></div>
-    <footer className="footer-note">Made for the “I’ll pay you later” generation. <span>Split the bill, not the friendship.</span></footer>
+function Dashboard({ tab, bills, totalSpent, onCreate, onOpen, onDelete, onViewAll }: { tab: string; bills: SavedBill[]; totalSpent: number; onCreate: () => void; onOpen: (bill: SavedBill) => void; onDelete: (id: string) => void; onViewAll: () => void }) {
+  const [showGuestNotice, setShowGuestNotice] = useState(true)
+  const displayedBills = tab === 'Bills' ? bills : bills.slice(0, 3)
+  const pendingPaise = bills.reduce((sum, bill) => sum + bill.result.people.reduce((billSum, person, index) => billSum + Math.max(0, person.amountOwedPaise - (bill.people[index]?.paidPaise ?? 0)), 0), 0)
+  const date = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
+  return <div className="content-wrap dashboard-content">
+    <div className="dashboard-header"><div><h1 className="font-serif">Hey, Guest!</h1><p>{date}</p></div><button className="primary-button dashboard-create" onClick={onCreate}><Plus size={18}/> New Bill</button></div>
+    <section className="overview-stats" aria-label="Bill overview">
+      <Stat icon={ReceiptText} label="Bills split" value={String(bills.length)} />
+      <Stat icon={IndianRupee} label="Total bill value" value={currency(totalSpent)} />
+      <Stat icon={Wallet} label="Pending settlements" value={currency(pendingPaise)} />
+    </section>
+    <section className="recent-section dashboard-bills" aria-labelledby="recent-bills-title">
+      <div className="bill-section-heading"><h2 id="recent-bills-title">{tab === 'Bills' ? 'Bills' : 'Recent bills'}</h2>{tab !== 'Bills' && <button className="subtle-link" onClick={onViewAll}>View all <ArrowRight size={15}/></button>}</div>
+      {displayedBills.length ? <div className="bill-list">{displayedBills.map((bill) => <div className="bill-row" key={bill.id}>
+        <button className="bill-open" onClick={() => onOpen(bill)} aria-label={`Open ${bill.title}`}>
+          <span className="bill-icon"><ReceiptText size={19}/></span>
+          <span className="bill-info"><b>{bill.title}</b><small>{bill.venue}<i/> {new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' }).format(new Date(bill.createdAt))}{bill.demo && <em className="demo-chip">DEMO</em>}</small></span>
+          <span className="participant-avatars" aria-label={`${bill.people.length} participants`}>{bill.people.slice(0, 3).map((person, index) => <span key={`${person.name}-${index}`} title={person.name}>{person.name.slice(0, 1).toUpperCase()}</span>)}{bill.people.length > 3 && <span className="avatar-overflow">+{bill.people.length - 3}</span>}</span>
+          <span className={`settlement-status ${bill.result.people.every((person, index) => (bill.people[index]?.paidPaise ?? 0) >= person.amountOwedPaise) ? 'is-settled' : ''}`}>{bill.result.people.every((person, index) => (bill.people[index]?.paidPaise ?? 0) >= person.amountOwedPaise) ? 'Settled' : 'Pending'}</span>
+          <span className="bill-amount">{currency(bill.result.grandTotalPaise)}</span><ArrowRight className="row-arrow" size={17}/>
+        </button>
+        {bill.demo && <button aria-label="Delete demo bill" title="Delete demo bill" className="delete-demo" onClick={() => onDelete(bill.id)}><X size={15}/></button>}
+      </div>)}</div> : <div className="empty-state"><h3>No bills yet</h3><p>Create a bill to see your splits here.</p><button className="primary-button" onClick={onCreate}><Plus size={17}/> Create first bill</button></div>}
+    </section>
+    {showGuestNotice && <aside className="guest-notice" aria-label="Guest mode information"><ShieldCheck size={17}/><p><strong>Guest mode</strong> · Bills are temporary and only kept in this browser session. Refreshing or closing this tab clears them.</p><button onClick={() => setShowGuestNotice(false)} aria-label="Dismiss guest mode notice"><X size={16}/></button></aside>}
   </div>
 }
-function Stat({ icon: Icon, label, value, note }: any) { return <div className="stat-card"><div className="stat-top"><span>{label}</span><Icon size={17}/></div><strong>{value}</strong><small>{note}</small></div> }
+function Stat({ icon: Icon, label, value }: { icon: typeof ReceiptText; label: string; value: string }) { return <div className="stat-card"><Icon size={19} aria-hidden="true"/><span>{label}</span><strong className="font-mono tabular-nums">{value}</strong></div> }
 
 function BillWizard({ onCancel, onSave }: { onCancel: () => void; onSave: (bill: SavedBill) => void }) {
   const [step, setStep] = useState(0)
