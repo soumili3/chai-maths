@@ -44,9 +44,28 @@ export default function Page() {
 
 function Dashboard({ bills, totalSpent, onCreate, onViewBills, onViewFriends }: { bills: SavedBill[]; totalSpent: number; onCreate: () => void; onViewBills: () => void; onViewFriends: () => void }) {
   const pendingPaise = bills.reduce((sum, bill) => sum + bill.result.people.reduce((billSum, person, index) => billSum + Math.max(0, person.amountOwedPaise - (bill.people[index]?.paidPaise ?? 0)), 0), 0)
-  const date = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
+  const weekday = new Intl.DateTimeFormat('en-IN', { weekday: 'long' }).format(new Date()).toUpperCase()
   return <div className="content-wrap dashboard-content">
-    <div className="dashboard-header"><div><h1 className="font-serif">Hey, Guest!</h1><p>{date}</p></div><button className="primary-button dashboard-create" onClick={onCreate}><Plus size={18}/> New Bill</button></div>
+    <div className="dashboard-header"><div><div className="eyebrow">{weekday}, OVER CHAI</div><h1>Hey, ready for some chai?</h1><p>Good company, clear calculations. That’s the whole idea.</p></div><button className="primary-button dashboard-create" onClick={onCreate}><Plus size={18}/> Split a bill</button></div>
+    <section className="hero-strip" aria-labelledby="hero-title">
+      <div className="hero-copy">
+        <span className="hero-tag"><Sparkles size={14}/> THE FRIENDSHIP-FRIENDLY CALCULATOR</span>
+        <h2 id="hero-title">Every chai has a story.<br/><span>Every bill has a solution.</span></h2>
+        <p>Split food bills with friends in seconds. No awkward calculations. No confusion.</p>
+        <div className="hero-actions"><button className="hero-button" onClick={onCreate}>Split a Bill <ArrowRight size={17}/></button><a className="text-link" href="#quick-actions-title">Explore how it works <ArrowRight size={14}/></a></div>
+        <div className="hero-proof"><span><Check size={14}/> Exact to the paisa</span><span><Check size={14}/> No sign-up needed</span></div>
+      </div>
+      <div className="receipt-art" role="img" aria-label="Decorative receipt with a steaming chai cup and a sample bill total">
+        <div className="receipt-top"><span>CHAI MATHS</span><span>TABLE NO. 04</span></div>
+        <div className="receipt-steam" aria-hidden="true"><i/><i/><i/></div>
+        <div className="cup-doodle" aria-hidden="true"><span className="cup-tea">₹</span><span className="cup-handle"/></div>
+        <div className="receipt-line"/>
+        <div className="receipt-row"><span>5 friends</span><b>1 bill</b></div>
+        <div className="receipt-row"><span>awkward maths</span><b>₹0.00</b></div>
+        <div className="receipt-total"><span>YOUR SHARE</span><strong><em>₹</em>48.50</strong></div>
+        <span className="receipt-stamp">ALL GOOD</span>
+      </div>
+    </section>
     <section className="overview-stats" aria-label="Financial summary">
       <Stat icon={ReceiptText} label="Bills split" value={String(bills.length)} />
       <Stat icon={IndianRupee} label="Total bill value" value={currency(totalSpent)} />

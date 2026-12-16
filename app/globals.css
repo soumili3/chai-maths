@@ -17,7 +17,7 @@
   --font-mono: var(--manrope), sans-serif;
   --font-serif: var(--manrope), sans-serif;
 }
-:root { color-scheme: light; --background:#F8F3EA; --foreground:#25221F; --card:#FFFFFF; --card-foreground:#25221F; --primary:#513524; --primary-foreground:#FFFFFF; --secondary:#F2EADF; --muted:#F3EEE6; --muted-foreground:#756B62; --border:#E6DCD0; --tea:#A66A43; --canvas:#F8F3EA; --success:#328467; --warning:#DCA15D; --error:#C65454; --radius:1rem; }
+:root { color-scheme: light; --background:#F7F5EF; --foreground:#245344; --card:#FFFEFC; --card-foreground:#245344; --primary:#245D4C; --primary-foreground:#FFFFFF; --secondary:#E8EFE7; --muted:#F0F1EA; --muted-foreground:#68786F; --border:#DEE5DC; --tea:#E3883A; --canvas:#F7F5EF; --success:#328467; --warning:#DCA15D; --error:#C65454; --radius:1rem; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--dm-sans),sans-serif; font-size:14px; line-height:1.5; }
 h1,h2,h3 { font-family:var(--manrope),sans-serif; }
@@ -217,4 +217,34 @@ button:disabled { cursor:not-allowed; opacity:.5; }
   .bills-content .bill-info small { font-size:9px; }
   .bills-content .settlement-status { font-size:8px; }
   .bills-content .bill-amount { font-size:10px; }
+}
+
+.hero-strip { min-height:0; margin-top:18px; align-items:stretch; background:var(--secondary); border-color:#DDE7DC; }
+.hero-copy { min-width:0; padding:22px 26px; }
+.hero-copy h2 { margin:12px 0 7px; font-size:26px; }
+.hero-copy>p { font-size:12px; line-height:1.5; }
+.hero-actions { margin-top:13px; }
+.hero-proof { margin-top:12px; }
+.receipt-art { align-self:center; flex:none; margin:14px 32px 14px 8px; }
+.receipt-total strong { color:var(--primary); }
+.receipt-stamp { color:var(--tea); border-color:var(--tea); }
+.dashboard-header { margin-bottom:16px; }
+.dashboard-header .eyebrow { color:var(--muted-foreground); }
+@media (max-width:760px) {
+  .hero-strip { margin-top:16px; }
+  .hero-copy { padding:17px 14px; }
+  .hero-copy h2 { font-size:20px; letter-spacing:-.8px; }
+  .hero-actions { flex-wrap:wrap; gap:9px; }
+  .hero-proof { flex-wrap:wrap; gap:8px; }
+  .receipt-art { display:block; width:126px; margin:12px 12px 12px 0; padding:11px 9px; }
+  .receipt-top { font-size:6px; }
+  .receipt-steam { left:68px; }
+  .quick-actions { margin-top:22px; }
+}
+@media (max-width:390px) {
+  .hero-copy { padding:15px 11px; }
+  .hero-copy h2 { font-size:18px; }
+  .receipt-art { width:111px; margin-right:8px; padding:9px 7px; }
+  .receipt-steam { left:59px; }
+  .hero-proof { font-size:8px; }
 }
