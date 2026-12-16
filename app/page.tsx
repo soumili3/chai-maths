@@ -44,9 +44,8 @@ export default function Page() {
 
 function Dashboard({ bills, totalSpent, onCreate, onViewBills, onViewFriends }: { bills: SavedBill[]; totalSpent: number; onCreate: () => void; onViewBills: () => void; onViewFriends: () => void }) {
   const pendingPaise = bills.reduce((sum, bill) => sum + bill.result.people.reduce((billSum, person, index) => billSum + Math.max(0, person.amountOwedPaise - (bill.people[index]?.paidPaise ?? 0)), 0), 0)
-  const weekday = new Intl.DateTimeFormat('en-IN', { weekday: 'long' }).format(new Date()).toUpperCase()
   return <div className="content-wrap dashboard-content">
-    <div className="dashboard-header"><div><div className="eyebrow">{weekday}, OVER CHAI</div><h1>Hey, ready for some chai?</h1><p>Good company, clear calculations. That’s the whole idea.</p></div><button className="primary-button dashboard-create" onClick={onCreate}><Plus size={18}/> Split a bill</button></div>
+    <div className="dashboard-header"><div><div className="eyebrow">YOUR CHAI SPACE</div><h1>Hey, ready for some chai?</h1><p>Good company, clear calculations. That’s the whole idea.</p></div><button className="primary-button dashboard-create" onClick={onCreate}><Plus size={18}/> Split a bill</button></div>
     <section className="hero-strip" aria-labelledby="hero-title">
       <div className="hero-copy">
         <span className="hero-tag"><Sparkles size={14}/> THE FRIENDSHIP-FRIENDLY CALCULATOR</span>
